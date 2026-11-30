@@ -1,0 +1,11 @@
+# derleme çıktıları (kurulum dosyası GitHub Releases'e yüklenir)
+*.exe
+dist/
+
+# eski deneme / yerel notlar
+_fork-yedek/
+MASTER.md
+
+# Windows
+Thumbs.db
+desktop.ini

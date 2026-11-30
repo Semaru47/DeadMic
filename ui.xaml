@@ -1,0 +1,477 @@
+﻿<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:Name="Shell" UseLayoutRounding="True"
+      TextElement.FontFamily="Bahnschrift SemiCondensed, Bahnschrift, Segoe UI"
+      TextOptions.TextFormattingMode="Display">
+
+  <Grid.Resources>
+    <!-- vurgu rengi (Ayarlar > Görünüm'den değişir) -->
+    <SolidColorBrush x:Key="Accent" Color="#E8E8E8"/>
+    <SolidColorBrush x:Key="AccentDim" Color="#22E8E8E8"/>
+    <SolidColorBrush x:Key="AccentGhost" Color="#1A1A1A"/>
+
+    <Style x:Key="Lbl" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="#8E8E8E"/>
+    </Style>
+
+    <Style x:Key="Screen" TargetType="Border">
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Background" Value="#0A0A0A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush">
+        <Setter.Value>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#000000" Offset="0"/>
+            <GradientStop Color="#333335" Offset="1"/>
+          </LinearGradientBrush>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Lcd" TargetType="Border" BasedOn="{StaticResource Screen}">
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Background" Value="#080808"/>
+      <Setter Property="Padding" Value="9,5,10,4"/>
+    </Style>
+    <Style x:Key="LcdLbl" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Foreground" Value="#666666"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style x:Key="LcdVal" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Consolas"/>
+      <Setter Property="FontSize" Value="21"/>
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </Style>
+    <Style x:Key="LcdGhost" TargetType="TextBlock" BasedOn="{StaticResource LcdVal}">
+      <Setter Property="Foreground" Value="{DynamicResource AccentGhost}"/>
+      <Setter Property="Text" Value="-88.8"/>
+    </Style>
+
+    <!-- donanım butonu -->
+    <Style x:Key="Hw" TargetType="Button">
+      <Setter Property="Foreground" Value="#E6E6E6"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="Sh" CornerRadius="5" Background="#C0000000" Margin="0,2,0,-2"/>
+              <Border x:Name="Cap" CornerRadius="5" BorderThickness="1">
+                <Border.BorderBrush>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#4A4A4D" Offset="0"/>
+                    <GradientStop Color="#111112" Offset="1"/>
+                  </LinearGradientBrush>
+                </Border.BorderBrush>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#2C2C2F" Offset="0"/>
+                    <GradientStop Color="#1C1C1E" Offset="1"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                  <Border x:Name="Hi" CornerRadius="4" Background="#0EFFFFFF" Opacity="0"/>
+                  <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Hi" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Hi" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Cap" Property="RenderTransform">
+                  <Setter.Value><TranslateTransform Y="1.5"/></Setter.Value>
+                </Setter>
+                <Setter TargetName="Sh" Property="Margin" Value="0,1,0,-1"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Cap" Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="WinBtn" TargetType="Button">
+      <Setter Property="Width" Value="30"/>
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="B" CornerRadius="4" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="B" Property="Background" Value="#1AFFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- metal anahtar + LED -->
+    <Style x:Key="Rocker" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#B4B4B4"/>
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Grid Width="32" Height="17" VerticalAlignment="Center">
+                <Border CornerRadius="8.5" Background="#060606" BorderThickness="1">
+                  <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                      <GradientStop Color="#000000" Offset="0"/>
+                      <GradientStop Color="#3C3C3F" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.BorderBrush>
+                </Border>
+                <Border x:Name="Lever" Width="15" Height="13" CornerRadius="6.5" HorizontalAlignment="Left" Margin="2,0,0,0" BorderThickness="1" BorderBrush="#111112">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                      <GradientStop Color="#8A8A8E" Offset="0"/>
+                      <GradientStop Color="#3A3A3D" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Border.RenderTransform><TranslateTransform X="0"/></Border.RenderTransform>
+                </Border>
+              </Grid>
+              <Ellipse x:Name="Led" Width="5" Height="5" Margin="9,0,0,0" Fill="#222222" VerticalAlignment="Center"/>
+              <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Led" Property="Fill" Value="{DynamicResource Accent}"/>
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Lever" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="13" Duration="0:0:0.12">
+                    <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseIn"/></DoubleAnimation.EasingFunction>
+                  </DoubleAnimation>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Lever" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.12">
+                    <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseIn"/></DoubleAnimation.EasingFunction>
+                  </DoubleAnimation>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Grid.Resources>
+
+  <!-- ön panel: mat siyah -->
+  <Border x:Name="Root">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1B1B1D" Offset="0"/>
+        <GradientStop Color="#111112" Offset="1"/>
+      </LinearGradientBrush>
+    </Border.Background>
+    <Grid x:Name="Stage" ClipToBounds="True">
+      <Rectangle x:Name="Grain" IsHitTestVisible="False"/>
+
+      <Ellipse x:Name="Screw1" Width="9" Height="9" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,9,0,0"/>
+      <Ellipse x:Name="Screw2" Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,9,0"/>
+      <Ellipse x:Name="Screw3" Width="9" Height="9" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="9,0,0,9"/>
+      <Ellipse x:Name="Screw4" Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,9,9"/>
+
+      <StackPanel Margin="26,0,26,20">
+        <!-- başlık -->
+        <Grid x:Name="TitleBar" Height="58" Background="Transparent">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel x:Name="LogoHost" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="DeadMic · Semaru · Dead Community"/>
+            <Rectangle Width="1" Height="20" Fill="#3A3A3D" Margin="14,0" VerticalAlignment="Center"/>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="DevTitle" Text="MİKROFON" FontFamily="Bahnschrift SemiBold, Bahnschrift, Segoe UI" FontSize="14" Foreground="#E6E6E6" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="MİKROFON KONTROL ÜNİTESİ" Style="{StaticResource Lbl}" FontSize="9.5" Foreground="#707070"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Ellipse x:Name="PowerLed" Width="7" Height="7" VerticalAlignment="Center" ToolTip="Yeşil: mikrofon bağlı ve Windows onu görüyor."/>
+            <TextBlock x:Name="PowerText" Text="BAĞLI" Style="{StaticResource Lbl}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock Text="48 kHz · 16 bit" Style="{StaticResource Lbl}" Foreground="#5A5A5A" Margin="14,0,16,0" VerticalAlignment="Center"/>
+            <Button x:Name="MiniBtn" Style="{StaticResource Hw}" Height="26" Width="52" FontSize="11" Margin="0,0,8,0" ToolTip="Mini mod: ekranın kenarında her zaman üstte duran ince şerit (durum, seviye, gain)">
+              <TextBlock Text="MİNİ"/>
+            </Button>
+            <Button x:Name="GearBtn" Style="{StaticResource Hw}" Height="26" Width="78" FontSize="11" Margin="0,0,12,0" ToolTip="Ayarlar (Ctrl + ,)">
+              <StackPanel Orientation="Horizontal">
+                <!-- mikser sürgüleri: üç ray, farklı yükseklikte sürgü başlıkları -->
+                <Canvas Width="12" Height="12" VerticalAlignment="Center">
+                  <Path Data="M2,0.5 L2,11.5 M6,0.5 L6,11.5 M10,0.5 L10,11.5" Stroke="#8A8A8A" StrokeThickness="1"/>
+                  <Rectangle Canvas.Left="0" Canvas.Top="6.5" Width="4" Height="2.6" RadiusX="0.6" RadiusY="0.6" Fill="#E6E6E6"/>
+                  <Rectangle Canvas.Left="4" Canvas.Top="2" Width="4" Height="2.6" RadiusX="0.6" RadiusY="0.6" Fill="#E6E6E6"/>
+                  <Rectangle Canvas.Left="8" Canvas.Top="5" Width="4" Height="2.6" RadiusX="0.6" RadiusY="0.6" Fill="#E6E6E6"/>
+                </Canvas>
+                <TextBlock Text="AYARLAR" Margin="6,0,0,0" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="MinBtn" Style="{StaticResource WinBtn}" ToolTip="Küçült">
+              <Rectangle Width="10" Height="1.2" Fill="#9A9A9A"/>
+            </Button>
+            <Button x:Name="CloseBtn" Style="{StaticResource WinBtn}" ToolTip="Kapat">
+              <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="#9A9A9A" StrokeThickness="1.3"/>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- içerik alanı: panel ve ayarlar aynı yerde, kayarak değişir -->
+        <Grid x:Name="Body">
+          <StackPanel x:Name="PanelView">
+            <!-- ekranlar -->
+            <Grid Height="190">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+
+              <Border Style="{StaticResource Screen}" Padding="5">
+                <Grid x:Name="VuFace" ClipToBounds="True" ToolTip="VU METRE: konuşmanın ortalama gücü. İğne 0 civarında (kırmızıya girmeden) gezinmeli. PEAK LED'i yanıyorsa ses patlamaya yakın.">
+                  <Canvas x:Name="VuScale"/>
+                  <TextBlock x:Name="VuLabel" Text="VU" FontFamily="Bahnschrift, Segoe UI" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,92,0,0"/>
+                  <Line x:Name="Needle" StrokeThickness="1.6" StrokeEndLineCap="Round"/>
+                  <Border VerticalAlignment="Bottom" Height="30" BorderThickness="0,1,0,0" BorderBrush="#444446">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#232325" Offset="0"/>
+                        <GradientStop Color="#0F0F10" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Text="DeadMic" FontFamily="Arial Black, Bahnschrift, Segoe UI" FontSize="9" Foreground="#5C5C5C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0">
+                    <TextBlock x:Name="PeakLbl" Text="PEAK" FontSize="9.5" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <Ellipse x:Name="PeakLed" Width="7" Height="7" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <Rectangle x:Name="VuDim" Fill="#000000" Opacity="0" IsHitTestVisible="False"/>
+                </Grid>
+              </Border>
+
+              <Border Grid.Column="2" Style="{StaticResource Screen}">
+                <Grid x:Name="SpecHost" ClipToBounds="True" ToolTip="ANALİZÖR: sesinin frekans dağılımı. Solda bas (100 Hz altı uğultu/fan), ortada konuşma (200 Hz–4 kHz), sağda tiz ('S' sesleri). Gri çizgi: son tepeler.">
+                  <Canvas x:Name="SpecGrid"/>
+                  <Path x:Name="SpecFillPath" Fill="{DynamicResource AccentDim}"/>
+                  <Path x:Name="SpecPeak" Stroke="#4A4A4A" StrokeThickness="1"/>
+                  <Path x:Name="SpecLine" Stroke="{DynamicResource Accent}" StrokeThickness="1.4" StrokeLineJoin="Round"/>
+                  <TextBlock Text="ANALİZÖR" Style="{StaticResource LcdLbl}" HorizontalAlignment="Right" Margin="0,7,10,0"/>
+                  <Rectangle x:Name="SpecDim" Fill="#000000" Opacity="0" IsHitTestVisible="False"/>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <!-- kontroller -->
+            <Grid Margin="0,16,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="132"/>
+                <ColumnDefinition Width="128"/>
+                <ColumnDefinition Width="140"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+
+              <StackPanel>
+                <TextBlock Text="GAIN" Style="{StaticResource Lbl}" HorizontalAlignment="Center"/>
+                <Grid x:Name="Knob" Width="108" Height="108" Background="Transparent" Cursor="Hand" Margin="0,2,0,0" ToolTip="GAIN: mikrofonun hassasiyeti (Windows giriş düzeyi). Düğmeyi tut ve gerçek düğme gibi döndür · dıştaki yaya tıkla = oraya git · tekerlek = %2 · Shift = hassas · Ctrl+Alt+↑/↓ her yerden">
+                  <Canvas x:Name="KnobTicks"/>
+                  <Path x:Name="KnobArc" Width="108" Height="108" HorizontalAlignment="Left" VerticalAlignment="Top" Stroke="{DynamicResource Accent}" StrokeThickness="2.2"/>
+                  <Ellipse Width="76" Height="76" Fill="#070707"/>
+                  <Ellipse Width="72" Height="72" Stroke="#0B0B0C" StrokeThickness="1">
+                    <Ellipse.Fill>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#4A4A4E" Offset="0"/>
+                        <GradientStop Color="#151516" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Ellipse.Fill>
+                  </Ellipse>
+                  <Ellipse Width="58" Height="58" StrokeThickness="1">
+                    <Ellipse.Stroke>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#5E5E62" Offset="0"/>
+                        <GradientStop Color="#0F0F10" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Ellipse.Stroke>
+                    <Ellipse.Fill>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#2E2E31" Offset="0"/>
+                        <GradientStop Color="#202022" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Ellipse.Fill>
+                  </Ellipse>
+                  <Grid x:Name="KnobPointer" Width="72" Height="72" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                    <Rectangle Width="3" Height="15" RadiusX="1.5" RadiusY="1.5" Fill="#F0F0F0" VerticalAlignment="Top" Margin="0,8,0,0"/>
+                  </Grid>
+                </Grid>
+                <Border Style="{StaticResource Lcd}" Margin="10,4,10,0" Padding="6,3">
+                  <TextBlock x:Name="GainText" Text="—" FontFamily="Consolas" FontSize="13" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
+                </Border>
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Margin="4,16,14,0">
+                <!-- dört buton aynı düzen: solda sabit LED yuvası, yazılar aynı hizadan başlar -->
+                <Button x:Name="AutoBtn" Style="{StaticResource Hw}" Height="29" ToolTip="OTO GAIN: bas ve 5 saniye normal sesinle konuş; konuşma tepelerin hedef seviyeye (varsayılan -9 dBFS) gelecek şekilde gain'i kendisi ayarlar. LED: ölçüm sürerken yanıp söner.">
+                  <Grid Width="94">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Ellipse x:Name="AutoLed" Width="6" Height="6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="OTO GAIN" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="TestBtn" Style="{StaticResource Hw}" Height="29" Margin="0,6,0,0" ToolTip="TEST: birkaç saniye kaydeder ve hemen geri çalar; karşı tarafın seni nasıl duyduğunu dinlersin. LED: kayıtta kırmızı yanıp söner, dinlerken yeşil.">
+                  <Grid Width="94">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Ellipse x:Name="TestLed" Width="6" Height="6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TestLabel" Grid.Column="1" Text="TEST" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="ReportBtn" Style="{StaticResource Hw}" Height="29" Margin="0,6,0,0" ToolTip="SES RAPORU: 10 saniye konuş; ses yüksekliği (LUFS), gürültü, patlama, P/S sesleri ölçülür ve tavsiye verilir. LED: rapor kaydı sürerken yanıp söner.">
+                  <Grid Width="94">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Ellipse x:Name="ReportLed" Width="6" Height="6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="SES RAPORU" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="SaveBtn" Style="{StaticResource Hw}" Height="29" Margin="0,6,0,0" ToolTip="KAYDI SAKLA: son test kaydını WAV dosyası olarak kayıt klasörüne kaydeder. LED: saklanabilir bir kayıt varken yeşil.">
+                  <Grid Width="94">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Ellipse x:Name="SaveLed" Width="6" Height="6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="KAYDI SAKLA" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+              </StackPanel>
+
+              <StackPanel Grid.Column="2" Margin="0,16,16,0">
+                <Button x:Name="MuteBtn" Style="{StaticResource Hw}" Height="134" ToolTip="SUSTUR: mikrofonu Windows seviyesinde kapatır; hiçbir program seni duymaz. Kırmızı LED = kapalı. Bas-konuş modunda kilit olarak çalışır.">
+                  <StackPanel>
+                    <Grid Width="16" Height="16" HorizontalAlignment="Center">
+                      <Ellipse Width="14" Height="14" Fill="#050505"/>
+                      <Ellipse x:Name="MuteLed" Width="10" Height="10"/>
+                    </Grid>
+                    <TextBlock x:Name="MuteLabel" Text="SUSTUR" FontFamily="Bahnschrift SemiBold, Bahnschrift, Segoe UI" FontSize="15" Margin="0,14,0,0" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="HotkeyText" Text="CTRL + ALT + M" FontSize="9.5" Foreground="#707070" Margin="0,5,0,0" HorizontalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+
+              <Grid Grid.Column="3" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition/>
+                  <ColumnDefinition Width="10"/>
+                  <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="62"/>
+                  <RowDefinition Height="10"/>
+                  <RowDefinition Height="62"/>
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource Lcd}">
+                  <Grid>
+                    <TextBlock Text="TEPE  dBFS" Style="{StaticResource LcdLbl}" ToolTip="TEPE: en yüksek anlık seviye. 0 = dijital sınır (patlama). Konuşurken -12 ile -6 arası ideal."/>
+                    <TextBlock Style="{StaticResource LcdGhost}"/>
+                    <TextBlock x:Name="PeakText" Text="—" Style="{StaticResource LcdVal}"/>
+                  </Grid>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Lcd}">
+                  <Grid>
+                    <TextBlock Text="ORTALAMA  dBFS" Style="{StaticResource LcdLbl}" ToolTip="ORTALAMA: sesin ortalama gücü (RMS). Konuşurken -24 ile -16 arası iyi."/>
+                    <TextBlock Style="{StaticResource LcdGhost}"/>
+                    <TextBlock x:Name="RmsText" Text="—" Style="{StaticResource LcdVal}"/>
+                  </Grid>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Lcd}">
+                  <Grid>
+                    <TextBlock Text="ODA GÜRÜLTÜSÜ  dB" Style="{StaticResource LcdLbl}" ToolTip="ODA GÜRÜLTÜSÜ: sen susarken mikrofonun duyduğu ses (fan, klima, sokak). -60'tan düşük çok iyi, -45'ten yüksekse gürültü engelleme aç."/>
+                    <TextBlock Style="{StaticResource LcdGhost}"/>
+                    <TextBlock x:Name="NoiseText" Text="—" Style="{StaticResource LcdVal}"/>
+                  </Grid>
+                </Border>
+                <Border x:Name="ClipBox" Grid.Row="2" Grid.Column="2" Style="{StaticResource Lcd}" Cursor="Hand" ToolTip="Solda: ses kaç kez patladı (dijital sınır aşıldı). Sağda: kaç 'P/B' patlaması oldu (mikrofona hava çarpması). Tıkla: sıfırla.">
+                  <Grid>
+                    <TextBlock Text="CLIP · P" Style="{StaticResource LcdLbl}"/>
+                    <TextBlock Style="{StaticResource LcdGhost}" Text="88 · 88"/>
+                    <TextBlock x:Name="ClipText" Text="0 · 0" Style="{StaticResource LcdVal}"/>
+                  </Grid>
+                </Border>
+              </Grid>
+            </Grid>
+
+            <Border Style="{StaticResource Lcd}" Margin="0,18,0,0" Padding="12,6">
+              <TextBlock x:Name="StatusLine" ToolTip="DURUM SATIRI: mikrofonun durumu, oda değerlendirmesi, kısayol ve yapılan işlemlerin sonucu." FontFamily="Consolas" FontSize="12.5" Foreground="{DynamicResource Accent}" Text="HAZIR" TextTrimming="CharacterEllipsis"/>
+            </Border>
+
+            <Rectangle Height="1" Fill="#0A0A0A" Margin="0,18,0,0"/>
+            <Rectangle Height="1" Fill="#2C2C2E"/>
+            <Grid Margin="0,14,0,0">
+              <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="Çalışma modu: AÇ/KAPA (kısayol susturur), BAS-KONUŞ (tuş basılıyken açık) ya da BAS-SUSTUR. LED: tuş basılı ya da kilitli. Ayarlar › Kısayollar.">
+                <Ellipse x:Name="ModeLed" Width="6" Height="6" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ModeText" Text="MOD: AÇ / KAPA" Style="{StaticResource Lbl}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                <Rectangle Width="1" Height="12" Fill="#2C2C2E" Margin="14,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ProfileText" Text="PROFİL: —" Style="{StaticResource Lbl}" VerticalAlignment="Center" ToolTip="Aktif profil (OYUN / YAYIN / GECE). Ctrl+Alt+1/2/3 ile değişir; (OTO) = oyuna göre otomatik seçildi."/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Ellipse x:Name="DefLed1" Width="6" Height="6" VerticalAlignment="Center"/>
+                <TextBlock Text="VARSAYILAN" Style="{StaticResource Lbl}" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="Yeşil: Windows'un varsayılan mikrofonu bu (oyunlar ve çoğu program bunu kullanır)."/>
+                <Ellipse x:Name="DefLed2" Width="6" Height="6" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                <TextBlock Text="İLETİŞİM" Style="{StaticResource Lbl}" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="Yeşil: Windows'un iletişim mikrofonu bu (Discord, Teams gibi sohbet programları bunu kullanır)."/>
+                <Button x:Name="DefBtn" Style="{StaticResource Hw}" Height="26" Width="64" Margin="12,0,0,0" FontSize="11" ToolTip="Mikrofonu (ya da Ayarlar › Genel'de seçtiysen NVIDIA Broadcast'i) Windows'un varsayılan ve iletişim mikrofonu yap.">
+                  <TextBlock Text="AYARLA"/>
+                </Button>
+              </StackPanel>
+            </Grid>
+            <TextBlock x:Name="UsersText" Text="MİKROFONU KULLANAN: —" Style="{StaticResource Lbl}" FontSize="10.5" Foreground="#6A6A6A" Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+
+          <!-- AYARLAR -->
+          <Grid x:Name="SettingsView" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="170"/>
+              <ColumnDefinition Width="18"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Screen}" Background="#0D0D0E">
+              <Grid>
+                <Rectangle x:Name="NavBar" Width="3" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{DynamicResource Accent}" Margin="0,10,0,0"/>
+                <StackPanel x:Name="NavList" Margin="0,10,0,10"/>
+                <Button x:Name="BackBtn" Style="{StaticResource Hw}" Height="32" VerticalAlignment="Bottom" Margin="12,0,12,12" FontSize="11.5">
+                  <TextBlock Text="‹  PANELE DÖN"/>
+                </Button>
+              </Grid>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Screen}" Background="#0D0D0E" Padding="22,16,22,16">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                  <TextBlock x:Name="PageTitle" FontFamily="Bahnschrift SemiBold, Bahnschrift, Segoe UI" FontSize="17" Foreground="#F0F0F0"/>
+                  <TextBlock x:Name="PageSub" FontSize="11.5" Foreground="#6E6E6E" Margin="0,2,0,8"/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" Focusable="False">
+                  <StackPanel x:Name="PageBody"/>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Grid>
